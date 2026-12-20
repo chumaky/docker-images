@@ -20,7 +20,7 @@ fi
 
 base=$3
 if [ -z "$base" ]; then
-    base="v18"
+    base="v19"
 fi
 
 docker build --no-cache \

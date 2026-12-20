@@ -100,6 +100,7 @@ Tag naming pattern is `<postgres_version>_fdw<fdw_version>`. For example, `15.2_
   Image|Tag
   -|-
   postgres_mysql_fdw|latest
+  postgres_mysql_fdw|19.0_fdw2.10.0
   postgres_mysql_fdw|18.2_fdw2.9.3
   postgres_mysql_fdw|17.6_fdw2.9.2
   postgres_mysql_fdw|17.2_fdw2.9.2
@@ -363,6 +364,9 @@ Once it will be proved that it is stable and reliable, it will be included into 
   <summary>Click to expand...</summary>
 
   Image|Tag|Size, MB|Additional Size, MB|Size Grow, %
+  -|-|-|-|-
+  postgres|19.0|478|0|0
+  postgres_mysql_fdw|19.0_fdw2.10.0|479|1|0.2
   -|-|-|-|-
   postgres|18.2|456|0|0
   postgres_redis_fdw|18.2_fdw18.2.0|456|0|0
