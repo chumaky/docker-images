@@ -1,0 +1,46 @@
+ARG base_tag=19.0
+ARG pg_version=19
+
+# build stage
+FROM docker.io/postgres:${base_tag} AS build
+
+ARG pg_version
+
+ARG MONGO_FDW_VERSION=5_6_0
+ARG MONGO_FDW_URL=https://github.com/EnterpriseDB/mongo_fdw/archive/refs/tags/REL-${MONGO_FDW_VERSION}.tar.gz
+ARG SOURCE_FILES=/tmp/mongo_fdw
+
+RUN apt-get update && \
+    # compilation deps
+    apt-get install -y --no-install-recommends wget ca-certificates \
+    make gcc pkg-config \
+    postgresql-server-dev-${pg_version} libmongoc-dev libjson-c-dev && \
+    # mongo_fdw
+    mkdir -p ${SOURCE_FILES} && \
+    wget -O /tmp/mongo_fdw.tar.gz ${MONGO_FDW_URL} && \
+    tar -zx -f /tmp/mongo_fdw.tar.gz -C ${SOURCE_FILES} --strip-components=1 && \
+    cd ${SOURCE_FILES} && \
+    # use the distribution's MongoDB C driver and JSON-C instead of bundled sources
+    make USE_PGXS=1 LIBJSON=/usr/include/json-c LIBJSON_OBJS= \
+    SHLIB_LINK="$(pkg-config --libs libmongoc-1.0 json-c)" all install
+
+# final stage
+FROM docker.io/postgres:${base_tag}
+
+LABEL maintainer="https://chumaky.team/"
+LABEL description="Postgres database with mongo_fdw foreign data wrapper extension installed."
+
+ARG pg_version
+ARG extdir=/usr/share/postgresql/${pg_version}/extension
+ARG extlibdir=/usr/lib/postgresql/${pg_version}/lib
+ARG libdir=/usr/lib/x86_64-linux-gnu
+
+COPY --from=build ${extdir}/mongo_fdw* ${extdir}/
+COPY --from=build ${extlibdir}/mongo_fdw.so ${extlibdir}/
+COPY --from=build ${libdir}/libmongoc-1.0.so.0 \
+                  ${libdir}/libbson-1.0.so.0 \
+                  ${libdir}/libmongocrypt.so.0 \
+                  ${libdir}/libsnappy.so.1 \
+                  ${libdir}/libutf8proc.so.3 \
+                  ${libdir}/libjson-c.so.5 \
+                  ${libdir}/
