@@ -122,6 +122,7 @@ Tag naming pattern is `<postgres_version>_fdw<fdw_version>`. For example, `15.2_
   postgres_sqlite_fdw|15.2_fdw2.3.0
   -|-
   postgres_oracle_fdw|latest
+  postgres_oracle_fdw|19.0_fdw2.9.0
   postgres_oracle_fdw|18.2_fdw2.8.0
   postgres_oracle_fdw|17.6_fdw2.8.0
   postgres_oracle_fdw|17.2_fdw2.7.0
@@ -371,6 +372,7 @@ Once it will be proved that it is stable and reliable, it will be included into 
   postgres_tds_fdw|19.0_fdw2.0.6|478|0|0
   postgres_mysql_fdw|19.0_fdw2.10.0|479|1|0.2
   postgres_mongo_fdw|19.0_fdw5.6.0|483|5|1.0
+  postgres_oracle_fdw|19.0_fdw2.9.0|657|179|37
   -|-|-|-|-
   postgres|18.2|456|0|0
   postgres_redis_fdw|18.2_fdw18.2.0|456|0|0
