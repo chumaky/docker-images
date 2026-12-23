@@ -1,0 +1,39 @@
+ARG base_tag=19.0
+ARG pg_version=19
+
+# build stage
+FROM docker.io/postgres:${base_tag} AS build
+
+ARG pg_version
+ARG fdw_version=3.0.0
+ARG fdw_url=https://github.com/pg-redis-fdw/redis_fdw/archive/refs/tags/v${fdw_version}.tar.gz
+ARG source_files=/tmp/redis_fdw
+
+RUN apt-get update && \
+    # compilation deps
+    apt-get install -y --no-install-recommends wget ca-certificates \
+    make gcc \
+    postgresql-server-dev-${pg_version} libhiredis-dev && \
+    # download source files
+    mkdir -p ${source_files} && \
+    wget -O /tmp/redis_fdw.tar.gz ${fdw_url} && \
+    tar -zx -f /tmp/redis_fdw.tar.gz -C ${source_files} --strip-components=1 && \
+    cd ${source_files} && \
+    # compilation
+    make USE_PGXS=1 && \
+    make USE_PGXS=1 install
+
+# final stage
+FROM docker.io/postgres:${base_tag}
+
+LABEL maintainer="https://chumaky.team/"
+LABEL description="Postgres database with redis_fdw foreign data wrapper extension installed."
+
+ARG pg_version
+ARG extdir=/usr/share/postgresql/${pg_version}/extension
+ARG extlibdir=/usr/lib/postgresql/${pg_version}/lib
+ARG libdir=/usr/lib/x86_64-linux-gnu
+
+COPY --from=build ${extdir}/redis_fdw* ${extdir}/
+COPY --from=build ${extlibdir}/redis_fdw.so ${extlibdir}/
+COPY --from=build ${libdir}/libhiredis.so.* ${libdir}/
