@@ -196,7 +196,7 @@ It's a mix image which contains all supported FDW extensions available for insta
 
 Image|Dockerfile
 -|-
-[datero_engine](https://hub.docker.com/r/chumaky/datero_engine)|[datero_engine.docker](datero/datero_engine_v17.docker)
+[datero_engine](https://hub.docker.com/r/chumaky/datero_engine)|[datero_engine_v18.docker](datero/datero_engine_v18.docker), [datero_engine_v17.docker](datero/datero_engine_v17.docker)
 
 Included FDWs:
 Data Source|FDW
@@ -207,7 +207,7 @@ Mysql | mysql_fdw
 Mongo | mongo_fdw
 Redis | redis_fdw
 DuckDB | duckdb_fdw
-SQLite | sqlite_fdw
+SQLite | sqlite_fdw (through PG17), duckdb_fdw (PG18)
 Postgres (built-in) | postgres_fdw
 Flat Files (built-in) | file_fdw
 
@@ -227,6 +227,7 @@ Tag naming pattern corresponds one to one to the official postgres tags.
 Image|Tag|Postgres
 -|-|-
 datero_engine|latest|17.6
+datero_engine|18.2|18.2
 datero_engine|17.6|17.6
 datero_engine|17.2|17.2
 datero_engine|16.6|16.6
@@ -247,6 +248,13 @@ They are part of the official postgres distribution.
   <summary>Click to expand...</summary>
 
   Datero|Postgres|FDW|Version
+  -|-|-|-
+  18.2|18.2|mysql_fdw|2.9.3
+  18.2|18.2|oracle_fdw|2.8.0
+  18.2|18.2|mongo_fdw|5.5.3
+  18.2|18.2|tds_fdw|2.0.5
+  18.2|18.2|redis_fdw|18.2.0 (REL_18_STABLE branch)
+  18.2|18.2|duckdb_fdw|1.4.1 (DuckDB and SQLite)
   -|-|-|-
   17.6|17.6|mysql_fdw|2.9.2
   17.6|17.6|oracle_fdw|2.8.0
@@ -383,6 +391,8 @@ Once it will be proved that it is stable and reliable, it will be included into 
   postgres_mongo_fdw|18.2_fdw5.5.3|462|6|1.3
   postgres_duckdb_fdw|18.2_fdw1.4.1|528|72|16
   postgres_oracle_fdw|18.2_fdw2.8.0|634|178|39
+  -|-|-|-|-
+  datero_engine|18.2|717|261|57
   -|-|-|-|-
   postgres|17.6|454|0|0
   postgres_redis_fdw|17.6_fdw17.6.0|455|1|0.2

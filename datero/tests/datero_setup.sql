@@ -25,11 +25,25 @@ create schema mssql;
 import foreign schema dbo from server mssql into mssql;
 
 -- sqlite
-create extension sqlite_fdw schema datero_fdw;
-create server sqlite foreign data wrapper sqlite_fdw options (database '/data/sqlite/job_roles.db');
-
 create schema sqlite;
-import foreign schema public from server sqlite into sqlite;
+do $$
+begin
+   if exists (select 1 from pg_available_extensions where name = 'sqlite_fdw') then
+      create extension sqlite_fdw schema datero_fdw;
+      create server sqlite foreign data wrapper sqlite_fdw options (database '/data/sqlite/job_roles.db');
+      import foreign schema public from server sqlite into sqlite;
+   else
+      create extension if not exists duckdb_fdw schema datero_fdw;
+      create server sqlite foreign data wrapper duckdb_fdw options (database '/data/sqlite/job_roles.db');
+      -- DuckDB FDW 1.4.1 can access SQLite, but cannot import its schema.
+      create foreign table sqlite.job_roles
+      ( id            int options (key 'true')
+      , name          text
+      , department_id int
+      ) server sqlite options (table 'job_roles');
+   end if;
+end;
+$$;
 
 -- csv
 create extension file_fdw schema datero_fdw;
@@ -75,7 +89,7 @@ options (database '0', tabletype 'hash', tablekeyprefix 'users:')
 ;
 
 -- duckdb
-create extension duckdb_fdw schema datero_fdw;
+create extension if not exists duckdb_fdw schema datero_fdw;
 create server duckdb foreign data wrapper duckdb_fdw options (database '/home/data/json_files.duckdb');
 
 create schema duckdb;
@@ -154,6 +168,7 @@ update postgres.products set price = 100 where name = 'banana';
 -- tds_fdw doesn't support DML operations
 
 -- SQLite
+select * from sqlite.job_roles;
 insert into sqlite.job_roles values (4, 'developer', 1);
 delete from sqlite.job_roles where name = 'developer';
 insert into sqlite.job_roles values (4, 'developer', 3);

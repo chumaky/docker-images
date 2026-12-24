@@ -1,0 +1,74 @@
+ARG base_tag=18.2
+ARG pg_version=18
+
+ARG mysql_tag=2.9.3
+ARG oracle_tag=2.8.0
+ARG tds_tag=2.0.5
+ARG mongo_tag=5.5.3
+ARG redis_tag=18.2.0
+ARG duckdb_tag=1.4.1
+
+FROM docker.io/chumaky/postgres_mysql_fdw:${base_tag}_fdw${mysql_tag}    AS mysql
+FROM docker.io/chumaky/postgres_oracle_fdw:${base_tag}_fdw${oracle_tag}  AS oracle
+FROM docker.io/chumaky/postgres_tds_fdw:${base_tag}_fdw${tds_tag}        AS tds
+FROM docker.io/chumaky/postgres_mongo_fdw:${base_tag}_fdw${mongo_tag}    AS mongo
+FROM docker.io/chumaky/postgres_redis_fdw:${base_tag}_fdw${redis_tag}    AS redis
+FROM docker.io/chumaky/postgres_duckdb_fdw:${base_tag}_fdw${duckdb_tag}  AS duckdb
+
+# final stage
+FROM docker.io/postgres:${base_tag}
+
+LABEL maintainer="https://chumaky.team/"
+LABEL description="Postgres database with different foreign data wrapper (FDW) extensions installed."
+LABEL fdw_list="mysql_fdw, oracle_fdw, tds_fdw, mongo_fdw, redis_fdw, duckdb_fdw"
+
+ARG pg_version
+ARG extdir=/usr/share/postgresql/${pg_version}/extension
+ARG extlibdir=/usr/lib/postgresql/${pg_version}/lib
+ARG libdir=/usr/lib/x86_64-linux-gnu
+
+# TDS - MSSQL & Sybase
+COPY --from=tds ${extdir}/tds_fdw* ${extdir}/
+COPY --from=tds ${extlibdir}/tds_fdw.so ${extlibdir}/
+COPY --from=tds ${libdir}/libsybdb.so.5 ${libdir}/libsybdb.so.5
+
+# MySQL
+COPY --from=mysql ${extdir}/mysql_fdw* ${extdir}/
+COPY --from=mysql ${extlibdir}/mysql_fdw.so ${extlibdir}/
+COPY --from=mysql ${libdir}/libmysqlclient.so ${libdir}/libmysqlclient_r.so ${libdir}/
+COPY --from=mysql ${libdir}/libmariadb3/ ${libdir}/libmariadb3/
+
+# Redis
+COPY --from=redis ${extdir}/redis_fdw* ${extdir}/
+COPY --from=redis ${extlibdir}/redis_fdw.so ${extlibdir}/
+COPY --from=redis ${libdir}/libhiredis.so.1.1.0 ${libdir}/
+
+# DuckDB and SQLite
+COPY --from=duckdb ${extdir}/duckdb_fdw* ${extdir}/
+COPY --from=duckdb ${extlibdir}/duckdb_fdw.so ${extlibdir}/
+COPY --from=duckdb ${libdir}/libduckdb.so ${libdir}/
+
+# DuckDB may download its SQLite scanner and other extensions over HTTPS.
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+
+# Oracle (includes instantclient)
+ENV ORACLE_HOME=/usr/lib/oracle/client
+ENV PATH=$PATH:${ORACLE_HOME}
+ENV LD_LIBRARY_PATH=${ORACLE_HOME}
+
+COPY --from=oracle ${extdir}/oracle_fdw* ${extdir}/
+COPY --from=oracle ${extlibdir}/oracle_fdw.so ${extlibdir}/
+COPY --from=oracle ${libdir}/libaio.so.1 ${libdir}/libaio.so.1
+COPY --from=oracle ${ORACLE_HOME}/ ${ORACLE_HOME}/
+
+# Mongo
+COPY --from=mongo ${extdir}/mongo_fdw* ${extdir}/
+COPY --from=mongo ${extlibdir}/mongo_fdw.so ${extlibdir}/
+COPY --from=mongo ${libdir}/libmongoc-1.0.so.0 \
+                  ${libdir}/libbson-1.0.so.0 \
+                  ${libdir}/libmongocrypt.so.0 \
+                  ${libdir}/libsnappy.so.1 \
+                  ${libdir}/libutf8proc.so.3 \
+                  ${libdir}/
