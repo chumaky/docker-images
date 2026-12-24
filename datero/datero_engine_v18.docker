@@ -1,4 +1,4 @@
-ARG base_tag=18.2
+ARG base_tag=18.7
 ARG pg_version=18
 
 ARG mysql_tag=2.9.3
@@ -71,4 +71,5 @@ COPY --from=mongo ${libdir}/libmongoc-1.0.so.0 \
                   ${libdir}/libmongocrypt.so.0 \
                   ${libdir}/libsnappy.so.1 \
                   ${libdir}/libutf8proc.so.3 \
+                  ${libdir}/libjson-c.so.5 \
                   ${libdir}/

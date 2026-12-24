@@ -1,4 +1,4 @@
-ARG base_tag=18.2
+ARG base_tag=18.7
 ARG pg_version=18
 
 
@@ -71,12 +71,11 @@ ARG libdir=/usr/lib/x86_64-linux-gnu
 # Set the environment variable using the ARG value
 ENV ORACLE_HOME=${ORACLE_HOME}
 ENV PATH=$PATH:${ORACLE_HOME}
-ENV LD_LIBRARY_PATH=$LD_LIBRARY_PATH:${ORACLE_HOME}
+ENV LD_LIBRARY_PATH=${ORACLE_HOME}
 
 COPY --from=build ${extdir}/oracle_fdw* ${extdir}/
 COPY --from=build ${extlibdir}/oracle_fdw.so ${extlibdir}/
-COPY --from=build ${libdir}/libaio.so.1t64.0.2 ${libdir}/
+COPY --from=build ${libdir}/libaio.so.1t64 ${libdir}/libaio.so.1t64
 COPY --from=build ${ORACLE_HOME}/ ${ORACLE_HOME}/
 
-RUN cd ${libdir} && \
-    ln -sf libaio.so.1t64.0.2 libaio.so.1;
+RUN ln -sf libaio.so.1t64 ${libdir}/libaio.so.1

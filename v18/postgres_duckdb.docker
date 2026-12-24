@@ -1,4 +1,4 @@
-ARG base_tag=18.2
+ARG base_tag=18.7
 ARG pg_version=18
 
 # build stage

@@ -1,4 +1,4 @@
-ARG base_tag=18.2
+ARG base_tag=18.7
 ARG pg_version=18
 
 # build stage
@@ -43,8 +43,4 @@ ARG libdir=/usr/lib/x86_64-linux-gnu
 
 COPY --from=build ${extdir}/tds_fdw* ${extdir}/
 COPY --from=build ${extlibdir}/tds_fdw.so ${extlibdir}/
-COPY --from=build ${libdir}/libsybdb.so.5.1.0 ${libdir}/
-
-RUN cd ${libdir} && \
-    ln -sf libsybdb.so.5.1.0 libsybdb.so.5 && \
-    ln -sf libsybdb.so.5 libsybdb.so;
+COPY --from=build ${libdir}/libsybdb.so.5 ${libdir}/libsybdb.so.5

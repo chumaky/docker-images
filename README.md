@@ -101,6 +101,7 @@ Tag naming pattern is `<postgres_version>_fdw<fdw_version>`. For example, `15.2_
   -|-
   postgres_mysql_fdw|latest
   postgres_mysql_fdw|19.0_fdw2.10.0
+  postgres_mysql_fdw|18.7_fdw2.9.3
   postgres_mysql_fdw|18.2_fdw2.9.3
   postgres_mysql_fdw|17.6_fdw2.9.2
   postgres_mysql_fdw|17.2_fdw2.9.2
@@ -112,7 +113,7 @@ Tag naming pattern is `<postgres_version>_fdw<fdw_version>`. For example, `15.2_
   postgres_mysql_fdw|16.2_fdw2.9.1
   postgres_mysql_fdw|15.2_fdw2.9.0
   -|-
-  postgres_sqlite_fdw|latest
+  postgres_sqlite_fdw|latest - (DEPRECATED. Supported through `postgres_duckdb_fdw` instead)
   postgres_sqlite_fdw|17.6_fdw2.5.0
   postgres_sqlite_fdw|17.2_fdw2.5.0
   postgres_sqlite_fdw|16.6_fdw2.4.0
@@ -123,6 +124,7 @@ Tag naming pattern is `<postgres_version>_fdw<fdw_version>`. For example, `15.2_
   -|-
   postgres_oracle_fdw|latest
   postgres_oracle_fdw|19.0_fdw2.9.0
+  postgres_oracle_fdw|18.7_fdw2.8.0
   postgres_oracle_fdw|18.2_fdw2.8.0
   postgres_oracle_fdw|17.6_fdw2.8.0
   postgres_oracle_fdw|17.2_fdw2.7.0
@@ -132,13 +134,14 @@ Tag naming pattern is `<postgres_version>_fdw<fdw_version>`. For example, `15.2_
   postgres_oracle_fdw|16.2_fdw2.6.0
   postgres_oracle_fdw|15.2_fdw2.5.0
   -|-
-  postgres_mssql_fdw|latest (DEPRECATED. Use `postgres_tds_fdw` instead)
+  postgres_mssql_fdw|latest (DEPRECATED. Supported through `postgres_tds_fdw` instead)
   postgres_mssql_fdw|16.3_fdw2.0.3 (from master branch)
   postgres_mssql_fdw|16.2_fdw2.0.3 (from master branch)
   postgres_mssql_fdw|15.2_fdw2.0.3
   -|-
   postgres_tds_fdw|latest
   postgres_tds_fdw|19.0_fdw2.0.6
+  postgres_tds_fdw|18.7_fdw2.0.5
   postgres_tds_fdw|18.2_fdw2.0.5
   postgres_tds_fdw|17.6_fdw2.0.4
   postgres_tds_fdw|17.2_fdw2.0.4
@@ -149,6 +152,7 @@ Tag naming pattern is `<postgres_version>_fdw<fdw_version>`. For example, `15.2_
   -|-
   postgres_mongo_fdw|latest
   postgres_mongo_fdw|19.0_fdw5.6.0
+  postgres_mongo_fdw|18.7_fdw5.5.3
   postgres_mongo_fdw|18.2_fdw5.5.3
   postgres_mongo_fdw|17.6_fdw5.5.2 (from master branch)
   postgres_mongo_fdw|17.2_fdw5.5.2
@@ -161,6 +165,7 @@ Tag naming pattern is `<postgres_version>_fdw<fdw_version>`. For example, `15.2_
   -|-
   postgres_redis_fdw|latest
   postgres_redis_fdw|19.0_fdw3.0.0
+  postgres_redis_fdw|18.7_fdw18.2.0
   postgres_redis_fdw|18.2_fdw18.2.0
   postgres_redis_fdw|17.6_fdw17.6.0
   postgres_redis_fdw|17.2_fdw17.2.0
@@ -177,6 +182,7 @@ Tag naming pattern is `<postgres_version>_fdw<fdw_version>`. For example, `15.2_
   Image|Tag|DuckDB lib version
   -|-|-
   postgres_duckdb_fdw|latest|1.4.4
+  postgres_duckdb_fdw|18.7_fdw1.4.1|1.4.4
   postgres_duckdb_fdw|18.2_fdw1.4.1|1.4.4
   postgres_duckdb_fdw|17.6_fdw1.1.3|1.1.3
   postgres_duckdb_fdw|17.2_fdw1.1.2|1.1.3
@@ -226,8 +232,8 @@ Tag naming pattern corresponds one to one to the official postgres tags.
 
 Image|Tag|Postgres
 -|-|-
-datero_engine|latest|17.6
-datero_engine|18.2|18.2
+datero_engine|latest|18.7
+datero_engine|18.7|18.7
 datero_engine|17.6|17.6
 datero_engine|17.2|17.2
 datero_engine|16.6|16.6
@@ -249,12 +255,12 @@ They are part of the official postgres distribution.
 
   Datero|Postgres|FDW|Version
   -|-|-|-
-  18.2|18.2|mysql_fdw|2.9.3
-  18.2|18.2|oracle_fdw|2.8.0
-  18.2|18.2|mongo_fdw|5.5.3
-  18.2|18.2|tds_fdw|2.0.5
-  18.2|18.2|redis_fdw|18.2.0 (REL_18_STABLE branch)
-  18.2|18.2|duckdb_fdw|1.4.1 (DuckDB and SQLite)
+  18.7|18.7|mysql_fdw|2.9.3
+  18.7|18.7|oracle_fdw|2.8.0
+  18.7|18.7|mongo_fdw|5.5.3
+  18.7|18.7|tds_fdw|2.0.5
+  18.7|18.7|redis_fdw|18.2.0 (REL_18_STABLE branch)
+  18.7|18.7|duckdb_fdw|1.4.1 (DuckDB and SQLite)
   -|-|-|-
   17.6|17.6|mysql_fdw|2.9.2
   17.6|17.6|oracle_fdw|2.8.0
@@ -384,15 +390,15 @@ Once it will be proved that it is stable and reliable, it will be included into 
   postgres_mongo_fdw|19.0_fdw5.6.0|483|5|1.0
   postgres_oracle_fdw|19.0_fdw2.9.0|657|179|37
   -|-|-|-|-
-  postgres|18.2|456|0|0
-  postgres_redis_fdw|18.2_fdw18.2.0|456|0|0
-  postgres_tds_fdw|18.2_fdw2.0.5|457|1|0.2
-  postgres_mysql_fdw|18.2_fdw2.9.3|458|2|0.4
-  postgres_mongo_fdw|18.2_fdw5.5.3|462|6|1.3
-  postgres_duckdb_fdw|18.2_fdw1.4.1|528|72|16
-  postgres_oracle_fdw|18.2_fdw2.8.0|634|178|39
+  postgres|18.7|474|0|0
+  postgres_redis_fdw|18.7_fdw18.2.0|474|0|0
+  postgres_tds_fdw|18.7_fdw2.0.5|475|1|0.2
+  postgres_mysql_fdw|18.7_fdw2.9.3|476|2|0.4
+  postgres_mongo_fdw|18.7_fdw5.5.3|480|6|1.3
+  postgres_duckdb_fdw|18.7_fdw1.4.1|546|72|15
+  postgres_oracle_fdw|18.7_fdw2.8.0|654|180|38
   -|-|-|-|-
-  datero_engine|18.2|717|261|57
+  datero_engine|18.7|736|262|55
   -|-|-|-|-
   postgres|17.6|454|0|0
   postgres_redis_fdw|17.6_fdw17.6.0|455|1|0.2
