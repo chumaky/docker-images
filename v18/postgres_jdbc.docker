@@ -1,0 +1,57 @@
+ARG base_tag=18.7
+ARG pg_version=18
+
+ARG java_version=21
+ARG JAVA_LIBS=/usr/lib/jvm/java-${java_version}-openjdk-amd64/lib/server
+ARG SOURCE_FILES=/tmp/jdbc_fdw
+
+# build stage
+FROM docker.io/postgres:${base_tag} AS build
+
+ARG pg_version
+ARG java_version
+ARG JAVA_LIBS
+ARG SOURCE_FILES
+
+# Upstream v0.5.0 with PostgreSQL 18 and 19 support from the fork.
+ARG JDBC_FDW_REVISION=eeedc4d50cd484c9ab0566b580591f90e4023d2f
+ARG JDBC_FDW_URL=https://github.com/fjf2003/jdbc_fdw/archive/${JDBC_FDW_REVISION}.tar.gz
+
+RUN apt-get update && \
+    # compilation deps
+    apt-get install -y --no-install-recommends wget ca-certificates \
+    openjdk-${java_version}-jdk-headless \
+    make gcc \
+    postgresql-server-dev-${pg_version} && \
+    # download JDBC_FDW source files
+    mkdir -p ${SOURCE_FILES} && \
+    wget -O - ${JDBC_FDW_URL} | tar -zx -C ${SOURCE_FILES} --strip-components=1 && \
+    cd ${SOURCE_FILES} && \
+    # compilation
+    make USE_PGXS=1 LIBDIR=${JAVA_LIBS} && \
+    make USE_PGXS=1 LIBDIR=${JAVA_LIBS} install;
+
+# final stage
+FROM docker.io/postgres:${base_tag}
+
+LABEL maintainer="https://chumaky.team/"
+LABEL description="Postgres database with jdbc_fdw foreign data wrapper extension installed."
+
+ARG pg_version
+ARG java_version
+ARG JAVA_LIBS
+ARG SOURCE_FILES
+
+ARG extdir=/usr/share/postgresql/${pg_version}/extension
+ARG extlibdir=/usr/lib/postgresql/${pg_version}/lib
+
+COPY --from=build ${extdir}/jdbc_fdw* ${extdir}/
+COPY --from=build ${extlibdir}/jdbc_fdw.so ${extlibdir}/
+COPY --from=build ${SOURCE_FILES}/*.class ${extlibdir}/
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends openjdk-${java_version}-jre-headless && \
+    rm -rf /var/lib/apt/lists/*;
+
+ENV LD_LIBRARY_PATH=${JAVA_LIBS}
+ENV CLASSPATH=${extlibdir}
