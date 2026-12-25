@@ -5,7 +5,7 @@ ARG mysql_tag=2.9.3
 ARG oracle_tag=2.8.0
 ARG tds_tag=2.0.5
 ARG mongo_tag=5.5.3
-ARG redis_tag=18.2.0
+ARG redis_tag=18.7.0
 ARG duckdb_tag=1.4.1
 
 FROM docker.io/chumaky/postgres_mysql_fdw:${base_tag}_fdw${mysql_tag}    AS mysql

@@ -165,7 +165,7 @@ Tag naming pattern is `<postgres_version>_fdw<fdw_version>`. For example, `15.2_
   -|-
   postgres_redis_fdw|latest
   postgres_redis_fdw|19.0_fdw3.0.0
-  postgres_redis_fdw|18.7_fdw18.2.0
+  postgres_redis_fdw|18.7_fdw18.7.0
   postgres_redis_fdw|18.2_fdw18.2.0
   postgres_redis_fdw|17.6_fdw17.6.0
   postgres_redis_fdw|17.2_fdw17.2.0
@@ -261,7 +261,7 @@ They are part of the official postgres distribution.
   18.7|18.7|oracle_fdw|2.8.0
   18.7|18.7|mongo_fdw|5.5.3
   18.7|18.7|tds_fdw|2.0.5
-  18.7|18.7|redis_fdw|18.2.0 (REL_18_STABLE branch)
+  18.7|18.7|redis_fdw|18.7.0 (REL_18_STABLE branch)
   18.7|18.7|duckdb_fdw|1.4.1 (DuckDB and SQLite)
   -|-|-|-
   17.6|17.6|mysql_fdw|2.9.2
@@ -394,7 +394,7 @@ Once it will be proved that it is stable and reliable, it will be included into 
   postgres_jdbc_fdw|19.0_fdw0.5.0|691|213|45
   -|-|-|-|-
   postgres|18.7|474|0|0
-  postgres_redis_fdw|18.7_fdw18.2.0|474|0|0
+  postgres_redis_fdw|18.7_fdw18.7.0|474|0|0
   postgres_tds_fdw|18.7_fdw2.0.5|475|1|0.2
   postgres_mysql_fdw|18.7_fdw2.9.3|476|2|0.4
   postgres_mongo_fdw|18.7_fdw5.5.3|480|6|1.3
