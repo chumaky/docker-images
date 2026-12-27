@@ -9,11 +9,17 @@ services:
     volumes:
       - "./sql/oracle_setup.sql:/opt/oracle/scripts/startup/oracle_setup.sql"
     healthcheck:
-      test: ["CMD-SHELL", "echo 'SELECT COUNT(*) FROM users; exit;' | sqlplus hr/hr@//localhost:1521/xepdb1"]
+      # The primary key is created after the seed rows, and Oracle DDL commits them.
+      test:
+        - CMD-SHELL
+        - >-
+          printf "WHENEVER SQLERROR EXIT FAILURE\nSET PAGESIZE 0 FEEDBACK OFF\nSELECT COUNT(*) FROM user_constraints WHERE constraint_name = 'USERS_PK' AND table_name = 'USERS' AND constraint_type = 'P';\nEXIT;\n"
+          | sqlplus -L -s hr/hr@//localhost:1521/xepdb1
+          | grep -Eq '^[[:space:]]*1[[:space:]]*$$'
       interval: 1m
       timeout: 5s
       start_interval: 2s
-      start_period: 15s
+      start_period: 2m
       retries: 3
 
 

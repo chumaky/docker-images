@@ -62,7 +62,7 @@ FDW official repo|Image|Dockerfile|Demo target|Demo script
 [tds_fdw](https://github.com/tds-fdw/tds_fdw)|[postgres_tds_fdw](https://hub.docker.com/r/chumaky/postgres_tds_fdw)|[postgres_tds.docker](v17/postgres_tds.docker)|MSSQL|[postgres_mssql_compose.yml](tests/postgres_mssql_compose.yml)
 [redis_fdw](https://github.com/pg-redis-fdw/redis_fdw)|[postgres_redis_fdw](https://hub.docker.com/r/chumaky/postgres_redis_fdw)|[postgres_redis.docker](v17/postgres_redis.docker)|Redis|[postgres_redis_compose.yml](tests/postgres_redis_compose.yml)
 [jdbc_fdw](https://github.com/pgspider/jdbc_fdw) ([PG18/19 fork](https://github.com/fjf2003/jdbc_fdw))|[postgres_jdbc_fdw](https://hub.docker.com/r/chumaky/postgres_jdbc_fdw)|[postgres_jdbc.docker](v19/postgres_jdbc.docker)|Postgres|[postgres_jdbc_setup.sql](tests/sql/postgres_jdbc_setup.sql)
-[duckdb_fdw](https://github.com/alitrack/duckdb_fdw)|[postgres_duckdb_fdw](https://hub.docker.com/r/chumaky/postgres_duckdb_fdw)|[postgres_duckdb.docker](v17/postgres_duckdb.docker)|DuckDB|[postgres_duckdb_compose.yml](tests/postgres_duckdb_compose.yml)
+[duckdb_fdw](https://github.com/alitrack/duckdb_fdw)|[postgres_duckdb_fdw](https://hub.docker.com/r/chumaky/postgres_duckdb_fdw)|[postgres_duckdb.docker](v18/postgres_duckdb.docker)|DuckDB|[postgres_duckdb_compose.yml](tests/postgres_duckdb_compose.yml)
 [ogr_fdw](https://github.com/pramsey/pgsql-ogr-fdw) + [PostGIS](https://postgis.net/)|[postgres_ogr_postgis_fdw](https://hub.docker.com/r/chumaky/postgres_ogr_postgis_fdw)|[postgres_ogr_postgis.docker](v19/postgres_ogr_postgis.docker)|ESRI Shapefile / GDAL data sources|[postgres_ogr_postgis_compose.yml](tests/postgres_ogr_postgis_compose.yml)
 
 File naming pattern is as follow:
@@ -84,19 +84,9 @@ More detailed blog posts are available as well:
 - [Postgres with MongoDB](https://chumaky.team/blog/postgres-mongodb-fdw)
 - [Postgres with MSSQL](https://chumaky.team/blog/postgres-mssql-fdw)
 - [Postgres with MariaDB](https://chumaky.team/blog/postgres-mariadb-fdw/)
-
-The OGR + PostGIS demo uses the upstream [`pt_two` shapefile](https://github.com/pramsey/pgsql-ogr-fdw/tree/v1.1.9/data) stored in [tests/ogr](tests/ogr/). The image includes GDAL and PostGIS and supports native `geometry(Point, 4326)` columns and spatial queries. The demo exposes the shapefile read-only at `/tmp/test/` inside the container.
-
-```sh
-./build.sh ogr_postgis 19.0_fdw1.1.9_postgis3.7.1 v19
-docker compose -f tests/postgres_ogr_postgis_compose.yml up -d
-```
-
-After PostgreSQL has initialized, query the shapefile:
-
-```sh
-docker exec -it postgres psql -U postgres -c 'SELECT name, ST_AsText(geom) FROM pt_two;'
-```
+- [Postgres with DuckDB](https://chumaky.team/blog/postgres-duckdb-fdw/)
+- [Postgres with JDBC](https://chumaky.team/blog/postgres-jdbc-fdw/)
+- [Postgres with OGR and PostGIS](https://chumaky.team/blog/postgres-ogr-fdw/)
 
 ### Available tags
 Tag naming pattern is `<postgres_version>_fdw<fdw_version>`. For example, `15.2_fdw2.9.0` tag for `postgres_mysql_fdw` image means postgres `15.2` version with `2.9.0` fdw version installed.

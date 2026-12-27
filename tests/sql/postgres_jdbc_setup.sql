@@ -54,7 +54,7 @@ LIMIT 10;
 CREATE SERVER rfam
 FOREIGN DATA WRAPPER jdbc_fdw
 OPTIONS (
-      drivername 'com.mysql.jdbc.Driver',
+      drivername 'com.mysql.cj.jdbc.Driver',
       url 'jdbc:mysql://mysql-rfam-public.ebi.ac.uk:4497/Rfam',
       querytimeout '60',
       jarfile '/drivers/mysql-connector-j-9.0.0.jar',
