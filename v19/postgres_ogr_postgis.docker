@@ -1,0 +1,46 @@
+ARG base_tag=19.0
+ARG pg_version=19
+
+# build stage
+FROM docker.io/postgres:${base_tag} AS build
+
+ARG pg_version
+ARG OGR_FDW_VERSION=1.1.9
+ARG OGR_FDW_URL=https://github.com/pramsey/pgsql-ogr-fdw/archive/refs/tags/v${OGR_FDW_VERSION}.tar.gz
+ARG SOURCE_FILES=/tmp/ogr_fdw
+
+RUN apt-get update && \
+    # compilation deps
+    apt-get install -y --no-install-recommends wget ca-certificates \
+    make gcc \
+    postgresql-server-dev-${pg_version} libgdal-dev && \
+    # download OGR_FDW source files
+    mkdir -p ${SOURCE_FILES} && \
+    wget -O /tmp/ogr_fdw.tar.gz ${OGR_FDW_URL} && \
+    tar -zx -f /tmp/ogr_fdw.tar.gz -C ${SOURCE_FILES} --strip-components=1 && \
+    cd ${SOURCE_FILES} && \
+    # compilation
+    make && \
+    make install
+
+# final stage
+FROM docker.io/postgres:${base_tag}
+
+LABEL maintainer="https://chumaky.team/"
+LABEL description="Postgres database with ogr_fdw and PostGIS extensions installed."
+
+ARG pg_version
+ARG POSTGIS_VERSION=3.7.1+dfsg-1.pgdg13+1
+ARG extdir=/usr/share/postgresql/${pg_version}/extension
+ARG extlibdir=/usr/lib/postgresql/${pg_version}/lib
+ARG bindir=/usr/lib/postgresql/${pg_version}/bin
+
+COPY --from=build ${extdir}/ogr_fdw* ${extdir}/
+COPY --from=build ${extlibdir}/ogr_fdw.so ${extlibdir}/
+COPY --from=build ${bindir}/ogr_fdw_info ${bindir}/
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends libgdal39 \
+    postgresql-${pg_version}-postgis-3=${POSTGIS_VERSION} \
+    postgresql-${pg_version}-postgis-3-scripts=${POSTGIS_VERSION} && \
+    rm -rf /var/lib/apt/lists/*

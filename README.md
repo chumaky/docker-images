@@ -63,6 +63,7 @@ FDW official repo|Image|Dockerfile|Demo target|Demo script
 [redis_fdw](https://github.com/pg-redis-fdw/redis_fdw)|[postgres_redis_fdw](https://hub.docker.com/r/chumaky/postgres_redis_fdw)|[postgres_redis.docker](v17/postgres_redis.docker)|Redis|[postgres_redis_compose.yml](tests/postgres_redis_compose.yml)
 [jdbc_fdw](https://github.com/pgspider/jdbc_fdw) ([PG18/19 fork](https://github.com/fjf2003/jdbc_fdw))|[postgres_jdbc_fdw](https://hub.docker.com/r/chumaky/postgres_jdbc_fdw)|[postgres_jdbc.docker](v19/postgres_jdbc.docker)|Postgres|[postgres_jdbc_setup.sql](tests/sql/postgres_jdbc_setup.sql)
 [duckdb_fdw](https://github.com/alitrack/duckdb_fdw)|[postgres_duckdb_fdw](https://hub.docker.com/r/chumaky/postgres_duckdb_fdw)|[postgres_duckdb.docker](v17/postgres_duckdb.docker)|DuckDB|[postgres_duckdb_compose.yml](tests/postgres_duckdb_compose.yml)
+[ogr_fdw](https://github.com/pramsey/pgsql-ogr-fdw) + [PostGIS](https://postgis.net/)|postgres_ogr_postgis_fdw|[postgres_ogr_postgis.docker](v19/postgres_ogr_postgis.docker)|ESRI Shapefile / GDAL data sources|[postgres_ogr_postgis_compose.yml](tests/postgres_ogr_postgis_compose.yml)
 
 File naming pattern is as follow:
 - `postgres_<dbname>.docker`
@@ -84,9 +85,22 @@ More detailed blog posts are available as well:
 - [Postgres with MSSQL](https://chumaky.team/blog/postgres-mssql-fdw)
 - [Postgres with MariaDB](https://chumaky.team/blog/postgres-mariadb-fdw/)
 
+The OGR + PostGIS demo uses the upstream [`pt_two` shapefile](https://github.com/pramsey/pgsql-ogr-fdw/tree/v1.1.9/data) stored in [tests/ogr](tests/ogr/). The image includes GDAL and PostGIS and supports native `geometry(Point, 4326)` columns and spatial queries. The demo exposes the shapefile read-only at `/tmp/test/` inside the container.
+
+```sh
+./build.sh ogr_postgis 19.0_fdw1.1.9_postgis3.7.1 v19
+docker compose -f tests/postgres_ogr_postgis_compose.yml up -d
+```
+
+After PostgreSQL has initialized, query the shapefile:
+
+```sh
+docker exec -it postgres psql -U postgres -c 'SELECT name, ST_AsText(geom) FROM pt_two;'
+```
 
 ### Available tags
 Tag naming pattern is `<postgres_version>_fdw<fdw_version>`. For example, `15.2_fdw2.9.0` tag for `postgres_mysql_fdw` image means postgres `15.2` version with `2.9.0` fdw version installed.
+The OGR + PostGIS image also appends `_postgis<postgis_version>` to its versioned tags.
 
 
 <details>
@@ -194,6 +208,13 @@ Tag naming pattern is `<postgres_version>_fdw<fdw_version>`. For example, `15.2_
   postgres_duckdb_fdw|16.3_fdw1.0.0|1.0.0
   postgres_duckdb_fdw|16.2_fdw1.0.0|1.0.0
   postgres_duckdb_fdw|16.2_fdw2.1.1|0.10.2
+
+  OGR + PostGIS image tags for local builds:
+
+  Image|Tag|GDAL lib version|PostGIS version
+  -|-|-|-
+  postgres_ogr_postgis_fdw|latest|3.13.4|3.7.1
+  postgres_ogr_postgis_fdw|19.0_fdw1.1.9_postgis3.7.1|3.13.4|3.7.1
 
 </details>
 
@@ -365,7 +386,7 @@ For the 16.3 Postgres version and below there were cleanup commands executed aft
 But it wasn't cleanup everything.
 Hence, added size is not 100% consisted of actual compiled FDW binaries.
 
-The FDW images that blows up in size the most are `postgres_jdbc_fdw` and `postgres_oracle_fdw`.
+The largest FDW images are `postgres_jdbc_fdw`, `postgres_oracle_fdw`, and `postgres_ogr_postgis_fdw`.
 The `postgres_jdbc_fdw` image requires JRE to be installed.
 This is the main reason for the size increase.
 
@@ -376,7 +397,9 @@ Another `10` MB is added by the `sdk` folder. This results in `165` MB of additi
 There is no information which components of oracle client are actually used by the FDW.
 Hence, we have to include the whole client.
 
-Currently, `datero_engine` image contains all FDWs except `postgres_jdbc_fdw`.
+The `postgres_ogr_postgis_fdw` image includes the GDAL runtime, OGR drivers, PostGIS and their shared dependencies. Its total size is approximately 727 MB, adding about 250 MB (52%) to PostgreSQL 19.0.
+
+Currently, `datero_engine` image contains all FDWs except `postgres_jdbc_fdw` and `postgres_ogr_postgis_fdw`.
 The `jdbc_fdw` connector capabilities are under investigation.
 Once it will be proved that it is stable and reliable, it will be included into the `datero_engine` image as well.
 
@@ -392,6 +415,7 @@ Once it will be proved that it is stable and reliable, it will be included into 
   postgres_mongo_fdw|19.0_fdw5.6.0|483|5|1.0
   postgres_oracle_fdw|19.0_fdw2.9.0|657|179|37
   postgres_jdbc_fdw|19.0_fdw0.5.0|691|213|45
+  postgres_ogr_postgis_fdw|19.0_fdw1.1.9_postgis3.7.1|727|250|52
   -|-|-|-|-
   postgres|18.7|474|0|0
   postgres_redis_fdw|18.7_fdw18.7.0|474|0|0

@@ -1,0 +1,11 @@
+services:
+  postgres:
+    image: docker.io/chumaky/postgres_ogr_postgis_fdw:19.0_fdw1.1.9_postgis3.7.1
+    container_name: postgres
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - 5432:5432
+    volumes:
+      - ./ogr:/tmp/test:ro
+      - ./ogr/fdw_postgis_setup.sql:/docker-entrypoint-initdb.d/fdw_setup.sql:ro
