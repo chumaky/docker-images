@@ -1,22 +1,5 @@
-# About
-Postgres database images with different foreign data wrapper (FDW) extensions installed.
-Individual images with single FDW installed are used as a building blocks for the all inclusive image which contains all FDWs.
-Multiple FDWs allow to access data from different by nature datasources within single `SELECT` statement.
-
-In terms of classical definitions, it turns `postgres` into a [federated database system](https://en.wikipedia.org/wiki/Federated_database_system) which implements [SQL/MED](https://en.wikipedia.org/wiki/SQL/MED) extension of `SQL` standard.
-In more modern terms, it implements [data virtualization](https://en.wikipedia.org/wiki/Data_virtualization) feature.
-
-This approach is implemented in [Datero](https://datero.tech) data platform.
-It's built on top of `postgres` database image with multiple `FDWs` isntalled.
-It also provides GUI for setting up datasource connections and `SQL` editor.
-Without any coding you could quickly setup data hub and start exploring your data.
-
-Product is containerized and thus could be installed on-prem or in any cloud.
-Demo is available in Datero [tutorial](https://datero.tech/docs/tutorial).
-For more details, please check Datero [docs](https://datero.tech/docs).
-
-
 # Contents
+- [About](#about)
 - [How It Works](#how-it-works)
 - [Individual FDW images](#individual-fdw-images)
   - [Demo](#individual-fdws-demo)
@@ -24,9 +7,23 @@ For more details, please check Datero [docs](https://datero.tech/docs).
 - [Datero image](#datero-image)
   - [Demo](#demo)
   - [Available tags](#available-image-tags)
-- [Image building](#image-building)
 - [Image sizing](#image-sizing)
 - [Contribution](#contribution)
+
+
+# About
+Postgres database images with different foreign data wrapper (FDW) extensions installed.
+Individual images with single FDW installed can be used as a building blocks for more complex images with multiple FDWs installed.
+Multiple FDWs allow to access data from different by nature datasources within single `SELECT` statement.
+
+In terms of classical definitions, it turns `postgres` into a [federated database system](https://en.wikipedia.org/wiki/Federated_database_system) which implements [SQL/MED](https://en.wikipedia.org/wiki/SQL/MED) extension of `SQL` standard.
+In more modern terms, it implements [data virtualization](https://en.wikipedia.org/wiki/Data_virtualization) feature.
+
+This approach is implemented in [Datero Engine](https://hub.docker.com/r/chumaky/datero_engine) image.
+It's built on top of `postgres` database image with multiple `FDWs` isntalled.
+It was used as a base for [Datero](https://datero.tech/) product which is a data hub solution.
+But recently Datero switched to [DuckDB](https://chumaky.team/blog/announcing-datero-v2/) as internal engine.
+Nevertheless, Datero Engine image will continue to be available for usage as a standalone image.
 
 
 ## How It Works
@@ -37,10 +34,12 @@ There are plenty of different open source `FDW` extensions available.
 
 What this project does is just compile and pack individual `FDW` extensions into the default postgres image.
 Afterwards, uses these images to create all inclusive image which contains all `FDWs`.
+It's planned to add more `FDWs` in the future as they become available.
+As well as provide constructor to build custom images with only selected `FDWs` installed.
 
 Depending on your needs you could use either individual `FDW` image or all inclusive one.
 In both cases you will have `postgres` database with `FDW` extension(s) available for installation/enablement.
-All you have to do is enable corresponding extensions, put your credentials to the external datasources and start join them from inside postgres :)
+All you have to do is enable corresponding extensions, put your credentials to the external datasources and start join them from inside postgres.
 
 
 ## Individual FDW images
@@ -65,15 +64,7 @@ FDW official repo|Image|Dockerfile|Demo target|Demo script
 [duckdb_fdw](https://github.com/alitrack/duckdb_fdw)|[postgres_duckdb_fdw](https://hub.docker.com/r/chumaky/postgres_duckdb_fdw)|[postgres_duckdb.docker](v18/postgres_duckdb.docker)|DuckDB|[postgres_duckdb_compose.yml](tests/postgres_duckdb_compose.yml)
 [ogr_fdw](https://github.com/pramsey/pgsql-ogr-fdw) + [PostGIS](https://postgis.net/)|[postgres_ogr_postgis_fdw](https://hub.docker.com/r/chumaky/postgres_ogr_postgis_fdw)|[postgres_ogr_postgis.docker](v19/postgres_ogr_postgis.docker)|ESRI Shapefile / GDAL data sources|[postgres_ogr_postgis_compose.yml](tests/postgres_ogr_postgis_compose.yml)
 
-File naming pattern is as follow:
-- `postgres_<dbname>.docker`
-  - Base image building file referenced in docker's documentation as `Dockerfile`.
-- `postgres_<dbname>_compose.yml`
-  - Compose files to showcase a demo how to connect from `postgres` to different databases such as `mysql`.
-
-For example, `postgres_mysql.docker` file specifies `postgres` database with `mysql_fdw` extension installed.
-It will make it listed in `pg_available_extensions` system view but you still have to install it onto specific database as _extension_ via `CREATE EXTENSION` command.
-Consequently, `postgres_mysql_compose.yml` file launches `postgres` and `mysql` databases within the same network as `postgres` and `mysql` hosts.
+Running the container from the image will make corresponding extensions listed in `pg_available_extensions` system view but you still have to install it onto specific database as _extension_ via `CREATE EXTENSION` command.
 
 ### Individual FDWs Demo
 Tests for individual FDWs are available in [tests](tests/) folder.
@@ -97,8 +88,6 @@ The OGR + PostGIS image also appends `_postgis<postgis_version>` to its versione
   <summary>Click to expand...</summary>
 
   > **IMPORTANT:** Docker doesn't support auto builds feature for free anymore.
-  Also it doesn't show any digest or statistics for manually pushed tags.
-  Nevertheless, these tags are fetchable and safe to use.
   Please check **Tags** tab at Docker hub to see custom tags available.
 
   Image|Tag
@@ -205,13 +194,12 @@ The OGR + PostGIS image also appends `_postgis<postgis_version>` to its versione
   -|-|-|-
   postgres_ogr_postgis_fdw|latest|3.13.4|3.7.1
   postgres_ogr_postgis_fdw|19.0_fdw1.1.9_postgis3.7.1|3.13.4|3.7.1
-
 </details>
 
 
 ## Datero image
 Datero engine image is built on top of individual postgres [images](#individual-fdw-images) with single FDW installed.
-It's a mix image which contains all supported FDW extensions available for installation.
+It's a mix image which contains subset of supported FDW extensions available for installation.
 
 Image|Dockerfile
 -|-
@@ -327,40 +315,6 @@ They are part of the official postgres distribution.
   14.4|14.4|mongo_fdw|5.4.0
   14.4|14.4|tds_fdw|2.0.2
 </details>
-
-
-## Image building
-<details>
-  <summary>Click to expand...</summary>
-
-  Build image tagged as `postgres_mysql` and launch `pg_fdw_test` container from it
-  ```sh
-  $ docker build -t postgres_mysql -f postgres_mysql.docker
-
-  $ docker run -d --name pg_fdw_test -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres_mysql
-  6d6beb18e5b7036c058b2160bb9b57adf9011301658217abf67bea64471f5056
-
-  $ docker ps
-  CONTAINER ID  IMAGE                            COMMAND   CREATED        STATUS            PORTS                   NAMES
-  6d6beb18e5b7  localhost/postgres_mysql:latest  postgres  4 seconds ago  Up 4 seconds ago  0.0.0.0:5432->5432/tcp  pg_fdw_test
-  ```
-
-  Login into the database and check that `mysql_fdw` is available for installation
-  ```sh
-  $ docker exec -it pg_fdw_test psql postgres postgres
-  ```
-  ```sql
-  psql (12.4)
-  Type "help" for help.
-
-  postgres=# select * from pg_available_extensions where name = 'mysql_fdw';
-    name    | default_version | installed_version |                     comment
-  -----------+-----------------+-------------------+--------------------------------------------------
-  mysql_fdw | 1.1             |                   | Foreign data wrapper for querying a MySQL server
-  (1 row)
-  ```
-</details>
-
 
 ## Image sizing
 Table below shows additional size of the _decompressed_ images compared to the official postgres image.
