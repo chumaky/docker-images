@@ -1,0 +1,38 @@
+ARG base_tag=18.7
+ARG pg_version=18
+
+# Extract the upstream release package built with the all_fdws feature.
+FROM docker.io/postgres:${base_tag} AS build
+
+ARG pg_version
+ARG fdw_version=0.6.4
+ARG TARGETARCH
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends wget ca-certificates && \
+    case "${TARGETARCH}" in \
+        amd64) checksum=65a37b868522750d63d38ff6c1e6dfdf88fb431fa0f7e5ccae756ebc82fdc486 ;; \
+        arm64) checksum=91a0e4fd9d98af74c5a00bbf5a49f0ef8c57ea40baefb8cfff013840ba2fc5b9 ;; \
+        *) echo "Unsupported architecture: ${TARGETARCH}" >&2; exit 1 ;; \
+    esac && \
+    wget -q -O /tmp/wrappers.deb "https://github.com/supabase/wrappers/releases/download/v${fdw_version}/wrappers-v${fdw_version}-pg${pg_version}-${TARGETARCH}-linux-gnu.deb" && \
+    echo "${checksum}  /tmp/wrappers.deb" | sha256sum -c - && \
+    dpkg-deb -x /tmp/wrappers.deb /tmp/wrappers
+
+# Copy the actual files from the package instead of its installation symlinks.
+FROM docker.io/postgres:${base_tag}
+
+LABEL maintainer="https://chumaky.team/"
+LABEL description="Postgres database with Supabase Wrappers native FDWs and WebAssembly support."
+
+ARG pg_version
+ARG extdir=/usr/share/postgresql/${pg_version}/extension
+ARG extlibdir=/usr/lib/postgresql/${pg_version}/lib
+
+COPY --from=build /tmp/wrappers/var/lib/postgresql/extension/wrappers* ${extdir}/
+COPY --from=build /tmp/wrappers/usr/lib/postgresql/lib/wrappers-*.so ${extlibdir}/
+
+# TLS certificates are needed for remote HTTPS APIs and Wasm package downloads.
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends ca-certificates && \
+    rm -rf /var/lib/apt/lists/*

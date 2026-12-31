@@ -22,6 +22,7 @@ The root `README.md` is the public catalog of supported FDWs, image tags, tests,
 - Preserve the official PostgreSQL entrypoint and normal database initialization behavior. Extensions are available to be enabled per database with `CREATE EXTENSION`.
 - Individual images are named `chumaky/postgres_<source>_fdw`, with versioned tags of the form `<postgres_version>_fdw<fdw_version>`. Some variants include an additional dependency version in the tag. `latest` is a convenience tag for the selected release.
 - Keep OGR and PostGIS together in `postgres_ogr_postgis_fdw`. Its Dockerfile builds directly from PostgreSQL, compiles `ogr_fdw` from source, and installs the GDAL runtime and PostGIS. The versioned tag appends `_postgis<postgis_version>`. Its demo uses native PostGIS geometry.
+- The `postgres_wrappers_fdw` image extracts the pinned, checksum-verified Supabase release package built with `all_fdws` into the official PostgreSQL base. Wrappers 0.6.4 supports PostgreSQL up to 18. Its Compose demo queries a native Redis FDW and dynamically loads the OpenAPI Wasm FDW to query a local HTTP fixture, then joins and checks the results.
 
 Build an individual image from the repository root using `./build.sh <source> <tag> <base-directory>`. For example:
 

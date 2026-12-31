@@ -63,6 +63,7 @@ FDW official repo|Image|Dockerfile|Demo target|Demo script
 [jdbc_fdw](https://github.com/pgspider/jdbc_fdw) ([PG18/19 fork](https://github.com/fjf2003/jdbc_fdw))|[postgres_jdbc_fdw](https://hub.docker.com/r/chumaky/postgres_jdbc_fdw)|[postgres_jdbc.docker](v19/postgres_jdbc.docker)|Postgres|[postgres_jdbc_setup.sql](tests/sql/postgres_jdbc_setup.sql)
 [duckdb_fdw](https://github.com/alitrack/duckdb_fdw)|[postgres_duckdb_fdw](https://hub.docker.com/r/chumaky/postgres_duckdb_fdw)|[postgres_duckdb.docker](v18/postgres_duckdb.docker)|DuckDB|[postgres_duckdb_compose.yml](tests/postgres_duckdb_compose.yml)
 [ogr_fdw](https://github.com/pramsey/pgsql-ogr-fdw) + [PostGIS](https://postgis.net/)|[postgres_ogr_postgis_fdw](https://hub.docker.com/r/chumaky/postgres_ogr_postgis_fdw)|[postgres_ogr_postgis.docker](v19/postgres_ogr_postgis.docker)|ESRI Shapefile / GDAL data sources|[postgres_ogr_postgis_compose.yml](tests/postgres_ogr_postgis_compose.yml)
+[Supabase Wrappers](https://github.com/supabase/wrappers)|`postgres_wrappers_fdw` (local build)|[postgres_wrappers.docker](v18/postgres_wrappers.docker)|Native FDWs + WebAssembly|[postgres_wrappers_compose.yml](tests/postgres_wrappers_compose.yml)
 
 Running the container from the image will make corresponding extensions listed in `pg_available_extensions` system view but you still have to install it onto specific database as _extension_ via `CREATE EXTENSION` command.
 
@@ -78,6 +79,7 @@ More detailed blog posts are available as well:
 - [Postgres with DuckDB](https://chumaky.team/blog/postgres-duckdb-fdw/)
 - [Postgres with JDBC](https://chumaky.team/blog/postgres-jdbc-fdw/)
 - [Postgres with OGR and PostGIS](https://chumaky.team/blog/postgres-ogr-fdw/)
+- [Postgres with Supabase Wrappers](https://chumaky.team/blog/postgres-wrappers-fdw/)
 
 ### Available tags
 Tag naming pattern is `<postgres_version>_fdw<fdw_version>`. For example, `15.2_fdw2.9.0` tag for `postgres_mysql_fdw` image means postgres `15.2` version with `2.9.0` fdw version installed.
@@ -173,6 +175,9 @@ The OGR + PostGIS image also appends `_postgis<postgis_version>` to its versione
   postgres_jdbc_fdw|16.6_fdw0.4.0
   postgres_jdbc_fdw|16.3_fdw0.4.0
   postgres_jdbc_fdw|16.2_fdw0.4.0
+  -|-
+  postgres_wrappers_fdw|latest
+  postgres_wrappers_fdw|18.7_fdw0.6.4
 
   Image|Tag|DuckDB lib version
   -|-|-
@@ -318,7 +323,7 @@ They are part of the official postgres distribution.
 
 ## Image sizing
 Table below shows additional size of the _decompressed_ images compared to the official postgres image.
-Each FDW is compiled from sources.
+Most FDWs are compiled from sources. Wrappers uses the upstream precompiled release package.
 
 Starting from 16.4 Postgres version there is multi-stage build introduced for docker files.
 Now, FDW compilation is happening in the first stage and only binaries are copied to the final image.
@@ -343,7 +348,7 @@ Hence, we have to include the whole client.
 
 The `postgres_ogr_postgis_fdw` image includes the GDAL runtime, OGR drivers, PostGIS and their shared dependencies. Its total size is approximately 727 MB, adding about 250 MB (52%) to PostgreSQL 19.0.
 
-Currently, `datero_engine` image contains all FDWs except `postgres_jdbc_fdw` and `postgres_ogr_postgis_fdw`.
+Currently, `datero_engine` image contains all FDWs except `postgres_jdbc_fdw`, `postgres_ogr_postgis_fdw` and `postgres_wrappers_fdw`.
 The `jdbc_fdw` connector capabilities are under investigation.
 Once it will be proved that it is stable and reliable, it will be included into the `datero_engine` image as well.
 
@@ -367,6 +372,7 @@ Once it will be proved that it is stable and reliable, it will be included into 
   postgres_mysql_fdw|18.7_fdw2.9.3|476|2|0.4
   postgres_mongo_fdw|18.7_fdw5.5.3|480|6|1.3
   postgres_duckdb_fdw|18.7_fdw1.4.1|546|72|15
+  postgres_wrappers_fdw|18.7_fdw0.6.4|616|141|30
   postgres_oracle_fdw|18.7_fdw2.8.0|654|180|38
   postgres_jdbc_fdw|18.7_fdw0.5.0|687|213|45
   -|-|-|-|-

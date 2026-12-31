@@ -1,0 +1,36 @@
+services:
+  redis:
+    image: docker.io/redis:latest
+    container_name: redis
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  redis_seed:
+    image: docker.io/redis:latest
+    container_name: redis_seed
+    depends_on:
+      redis:
+        condition: service_healthy
+    command: ["redis-cli", "-h", "redis", "HSET", "demo:roles", "1", "admin", "2", "editor", "3", "viewer"]
+
+  api:
+    image: docker.io/nginx:latest
+    container_name: api
+    volumes:
+      - ./wrappers/users.json:/usr/share/nginx/html/users.json:ro
+
+  postgres:
+    image: docker.io/chumaky/postgres_wrappers_fdw:18.7_fdw0.6.4
+    container_name: postgres
+    environment:
+      POSTGRES_PASSWORD: postgres
+    depends_on:
+      redis_seed:
+        condition: service_completed_successfully
+      api:
+        condition: service_started
+    volumes:
+      - ./sql/postgres_wrappers_setup.sql:/docker-entrypoint-initdb.d/postgres_wrappers_setup.sql:ro
