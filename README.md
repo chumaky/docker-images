@@ -63,7 +63,7 @@ FDW|Image|Demo Target|Demo|Test|Dockerfile
 [sqlite_fdw](https://github.com/pgspider/sqlite_fdw)|[postgres_sqlite_fdw](https://hub.docker.com/r/chumaky/postgres_sqlite_fdw)|SQLite|[Blog](https://chumaky.team/blog/postgres-sqlite-fdw/)|[Compose](tests/postgres_sqlite_compose.sh)|[Dockerfile](v17/postgres_sqlite.docker)
 [mongo_fdw](https://github.com/EnterpriseDB/mongo_fdw)|[postgres_mongo_fdw](https://hub.docker.com/r/chumaky/postgres_mongo_fdw)|MongoDB|[Blog](https://chumaky.team/blog/postgres-mongodb-fdw/)|[Compose](tests/postgres_mongo_compose.yml)|[Dockerfile](v19/postgres_mongo.docker)
 [tds_fdw](https://github.com/tds-fdw/tds_fdw)|[postgres_tds_fdw](https://hub.docker.com/r/chumaky/postgres_tds_fdw)|MSSQL|[Blog](https://chumaky.team/blog/postgres-mssql-fdw/)|[Compose](tests/postgres_mssql_compose.yml)|[Dockerfile](v19/postgres_tds.docker)
-[redis_fdw](https://github.com/pg-redis-fdw/redis_fdw)|[postgres_redis_fdw](https://hub.docker.com/r/chumaky/postgres_redis_fdw)|Redis|—|[Compose](tests/postgres_redis_compose.yml)|[Dockerfile](v19/postgres_redis.docker)
+[redis_fdw](https://github.com/pg-redis-fdw/redis_fdw)|[postgres_redis_fdw](https://hub.docker.com/r/chumaky/postgres_redis_fdw)|Redis|[Blog](https://chumaky.team/blog/postgres-redis-fdw/)|[Compose](tests/postgres_redis_compose.yml)|[Dockerfile](v19/postgres_redis.docker)
 [jdbc_fdw](https://github.com/pgspider/jdbc_fdw) ([PG18/19 fork](https://github.com/fjf2003/jdbc_fdw))|[postgres_jdbc_fdw](https://hub.docker.com/r/chumaky/postgres_jdbc_fdw)|Postgres|[Blog](https://chumaky.team/blog/postgres-jdbc-fdw/)|[Compose](tests/postgres_jdbc_compose.yml)|[Dockerfile](v19/postgres_jdbc.docker)
 [duckdb_fdw](https://github.com/alitrack/duckdb_fdw)|[postgres_duckdb_fdw](https://hub.docker.com/r/chumaky/postgres_duckdb_fdw)|DuckDB|[Blog](https://chumaky.team/blog/postgres-duckdb-fdw/)|[Compose](tests/postgres_duckdb_compose.yml)|[Dockerfile](v18/postgres_duckdb.docker)
 [ogr_fdw](https://github.com/pramsey/pgsql-ogr-fdw) + [PostGIS](https://postgis.net/)|[postgres_ogr_postgis_fdw](https://hub.docker.com/r/chumaky/postgres_ogr_postgis_fdw)|ESRI Shapefile / GDAL data sources|[Blog](https://chumaky.team/blog/postgres-ogr-fdw/)|[Compose](tests/postgres_ogr_postgis_compose.yml)|[Dockerfile](v19/postgres_ogr_postgis.docker)
@@ -109,7 +109,7 @@ The OGR + PostGIS image also appends `_postgis<postgis_version>` to its versione
 
 
 <details>
-  <summary>Click to expand...</summary>
+  <summary>🏷️ <strong>View available Docker image tags</strong></summary>
 
   > **IMPORTANT:** Docker doesn't support auto builds feature for free anymore.
   Please check **Tags** tab at Docker hub to see custom tags available.
@@ -279,7 +279,7 @@ There are also two built-in FDWs are available by default: `postgres_fdw` and `f
 They are part of the official postgres distribution.
 
 <details>
-  <summary>Click to expand...</summary>
+  <summary>🧩 <strong>View Datero compatibility matrix</strong></summary>
 
   Datero|Postgres|FDW|Version
   -|-|-|-
@@ -375,7 +375,7 @@ The `jdbc_fdw` connector capabilities are under investigation.
 Once it will be proved that it is stable and reliable, it will be included into the `datero_engine` image as well.
 
 <details>
-  <summary>Click to expand...</summary>
+  <summary>📊 <strong>View image size comparison</strong></summary>
 
   Image|Tag|Size, MB|Additional Size, MB|Size Grow, %
   -|-|-|-|-

@@ -23,7 +23,7 @@ services:
       - ./wrappers/users.json:/usr/share/nginx/html/users.json:ro
 
   postgres:
-    image: docker.io/chumaky/postgres_wrappers_fdw:18.7_fdw0.6.4
+    image: docker.io/chumaky/postgres_wrappers_fdw:latest
     container_name: postgres
     environment:
       POSTGRES_PASSWORD: postgres

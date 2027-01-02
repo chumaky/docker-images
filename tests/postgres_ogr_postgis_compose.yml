@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: docker.io/chumaky/postgres_ogr_postgis_fdw:19.0_fdw1.1.9_postgis3.7.1
+    image: docker.io/chumaky/postgres_ogr_postgis_fdw:latest
     container_name: postgres
     environment:
       POSTGRES_PASSWORD: postgres
