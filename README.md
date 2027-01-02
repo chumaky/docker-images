@@ -47,39 +47,61 @@ All you have to do is enable corresponding extensions, put your credentials to t
 > With introduced recently [postgres_jdbc_fdw](#individual-fdw-images) image it's possible to connect to any datasource which has `JDBC` driver available.
 This opens doors to almost any datasource from `postgres` database!
 >
-> Latest addition of [postgres_duckdb_fdw](#individual-fdw-images) enables connectivity to the awesome [DuckDB](https://duckdb.org/) database.
+> The [postgres_duckdb_fdw](#individual-fdw-images) image enables connectivity to the awesome [DuckDB](https://duckdb.org/) database.
 It in turn allows to query JSON, Excel, Parquet, and many other file types with SQL.
+>
+> The [postgres_wrappers_fdw](#individual-fdw-images) image includes [Supabase Wrappers](https://github.com/supabase/wrappers) 0.6.4, a single extension with 17 native FDWs for sources such as MySQL, Redis, BigQuery, Amazon S3 and Stripe.
+> You can also load additional FDWs on demand with WebAssembly (Wasm).
+> The [demo](tests/postgres_wrappers_compose.yml) uses the native Redis FDW and the OpenAPI Wasm FDW to join roles from Redis with user names from a REST API in one SQL query.
 
 
-FDW official repo|Image|Dockerfile|Demo target|Demo script
--|-|-|-|-
-[mysql_fdw](https://github.com/EnterpriseDB/mysql_fdw)|[postgres_mysql_fdw](https://hub.docker.com/r/chumaky/postgres_mysql_fdw)|[postgres_mysql.docker](v19/postgres_mysql.docker)|MySQL|[postgres_mysql_compose.yml](tests/postgres_mysql_compose.yml)
-[mysql_fdw](https://github.com/EnterpriseDB/mysql_fdw)|[postgres_mysql_fdw](https://hub.docker.com/r/chumaky/postgres_mysql_fdw)|[postgres_mysql.docker](v19/postgres_mysql.docker)|MariaDB|[postgres_mariadb_compose.yml](tests/postgres_mariadb_compose.yml)
-[oracle_fdw](https://github.com/laurenz/oracle_fdw)|[postgres_oracle_fdw](https://hub.docker.com/r/chumaky/postgres_oracle_fdw)|[postgres_oracle.docker](v19/postgres_oracle.docker)|Oracle|[postgres_oracle_compose.yml](tests/postgres_oracle_compose.yml)
-[sqlite_fdw](https://github.com/pgspider/sqlite_fdw)|[postgres_sqlite_fdw](https://hub.docker.com/r/chumaky/postgres_sqlite_fdw)|[postgres_sqlite.docker](v17/postgres_sqlite.docker)|SQLite|[postgres_sqlite_compose.sh](tests/postgres_sqlite_compose.sh)
-[mongo_fdw](https://github.com/EnterpriseDB/mongo_fdw)|[postgres_mongo_fdw](https://hub.docker.com/r/chumaky/postgres_mongo_fdw)|[postgres_mongo.docker](v19/postgres_mongo.docker)|MongoDB|[postgres_mongo_compose.yml](tests/postgres_mongo_compose.yml)
-[tds_fdw](https://github.com/tds-fdw/tds_fdw)|[postgres_tds_fdw](https://hub.docker.com/r/chumaky/postgres_tds_fdw)|[postgres_tds.docker](v19/postgres_tds.docker)|MSSQL|[postgres_mssql_compose.yml](tests/postgres_mssql_compose.yml)
-[redis_fdw](https://github.com/pg-redis-fdw/redis_fdw)|[postgres_redis_fdw](https://hub.docker.com/r/chumaky/postgres_redis_fdw)|[postgres_redis.docker](v19/postgres_redis.docker)|Redis|[postgres_redis_compose.yml](tests/postgres_redis_compose.yml)
-[jdbc_fdw](https://github.com/pgspider/jdbc_fdw) ([PG18/19 fork](https://github.com/fjf2003/jdbc_fdw))|[postgres_jdbc_fdw](https://hub.docker.com/r/chumaky/postgres_jdbc_fdw)|[postgres_jdbc.docker](v19/postgres_jdbc.docker)|Postgres|[postgres_jdbc_setup.sql](tests/sql/postgres_jdbc_setup.sql)
-[duckdb_fdw](https://github.com/alitrack/duckdb_fdw)|[postgres_duckdb_fdw](https://hub.docker.com/r/chumaky/postgres_duckdb_fdw)|[postgres_duckdb.docker](v18/postgres_duckdb.docker)|DuckDB|[postgres_duckdb_compose.yml](tests/postgres_duckdb_compose.yml)
-[ogr_fdw](https://github.com/pramsey/pgsql-ogr-fdw) + [PostGIS](https://postgis.net/)|[postgres_ogr_postgis_fdw](https://hub.docker.com/r/chumaky/postgres_ogr_postgis_fdw)|[postgres_ogr_postgis.docker](v19/postgres_ogr_postgis.docker)|ESRI Shapefile / GDAL data sources|[postgres_ogr_postgis_compose.yml](tests/postgres_ogr_postgis_compose.yml)
-[Supabase Wrappers](https://github.com/supabase/wrappers)|[postgres_wrappers_fdw](https://hub.docker.com/r/chumaky/postgres_wrappers_fdw)|[postgres_wrappers.docker](v18/postgres_wrappers.docker)|Native FDWs + WebAssembly|[postgres_wrappers_compose.yml](tests/postgres_wrappers_compose.yml)
+FDW|Image|Demo Target|Demo|Test|Dockerfile
+-|-|-|-|-|-
+[mysql_fdw](https://github.com/EnterpriseDB/mysql_fdw)|[postgres_mysql_fdw](https://hub.docker.com/r/chumaky/postgres_mysql_fdw)|MySQL|[Blog](https://chumaky.team/blog/postgres-mysql-fdw/)|[Compose](tests/postgres_mysql_compose.yml)|[Dockerfile](v19/postgres_mysql.docker)
+[mysql_fdw](https://github.com/EnterpriseDB/mysql_fdw)|[postgres_mysql_fdw](https://hub.docker.com/r/chumaky/postgres_mysql_fdw)|MariaDB|[Blog](https://chumaky.team/blog/postgres-mariadb-fdw/)|[Compose](tests/postgres_mariadb_compose.yml)|[Dockerfile](v19/postgres_mysql.docker)
+[oracle_fdw](https://github.com/laurenz/oracle_fdw)|[postgres_oracle_fdw](https://hub.docker.com/r/chumaky/postgres_oracle_fdw)|Oracle|[Blog](https://chumaky.team/blog/postgres-oracle-fdw/)|[Compose](tests/postgres_oracle_compose.yml)|[Dockerfile](v19/postgres_oracle.docker)
+[sqlite_fdw](https://github.com/pgspider/sqlite_fdw)|[postgres_sqlite_fdw](https://hub.docker.com/r/chumaky/postgres_sqlite_fdw)|SQLite|[Blog](https://chumaky.team/blog/postgres-sqlite-fdw/)|[Compose](tests/postgres_sqlite_compose.sh)|[Dockerfile](v17/postgres_sqlite.docker)
+[mongo_fdw](https://github.com/EnterpriseDB/mongo_fdw)|[postgres_mongo_fdw](https://hub.docker.com/r/chumaky/postgres_mongo_fdw)|MongoDB|[Blog](https://chumaky.team/blog/postgres-mongodb-fdw/)|[Compose](tests/postgres_mongo_compose.yml)|[Dockerfile](v19/postgres_mongo.docker)
+[tds_fdw](https://github.com/tds-fdw/tds_fdw)|[postgres_tds_fdw](https://hub.docker.com/r/chumaky/postgres_tds_fdw)|MSSQL|[Blog](https://chumaky.team/blog/postgres-mssql-fdw/)|[Compose](tests/postgres_mssql_compose.yml)|[Dockerfile](v19/postgres_tds.docker)
+[redis_fdw](https://github.com/pg-redis-fdw/redis_fdw)|[postgres_redis_fdw](https://hub.docker.com/r/chumaky/postgres_redis_fdw)|Redis|—|[Compose](tests/postgres_redis_compose.yml)|[Dockerfile](v19/postgres_redis.docker)
+[jdbc_fdw](https://github.com/pgspider/jdbc_fdw) ([PG18/19 fork](https://github.com/fjf2003/jdbc_fdw))|[postgres_jdbc_fdw](https://hub.docker.com/r/chumaky/postgres_jdbc_fdw)|Postgres|[Blog](https://chumaky.team/blog/postgres-jdbc-fdw/)|[Compose](tests/postgres_jdbc_compose.yml)|[Dockerfile](v19/postgres_jdbc.docker)
+[duckdb_fdw](https://github.com/alitrack/duckdb_fdw)|[postgres_duckdb_fdw](https://hub.docker.com/r/chumaky/postgres_duckdb_fdw)|DuckDB|[Blog](https://chumaky.team/blog/postgres-duckdb-fdw/)|[Compose](tests/postgres_duckdb_compose.yml)|[Dockerfile](v18/postgres_duckdb.docker)
+[ogr_fdw](https://github.com/pramsey/pgsql-ogr-fdw) + [PostGIS](https://postgis.net/)|[postgres_ogr_postgis_fdw](https://hub.docker.com/r/chumaky/postgres_ogr_postgis_fdw)|ESRI Shapefile / GDAL data sources|[Blog](https://chumaky.team/blog/postgres-ogr-fdw/)|[Compose](tests/postgres_ogr_postgis_compose.yml)|[Dockerfile](v19/postgres_ogr_postgis.docker)
+[Supabase Wrappers](https://github.com/supabase/wrappers)|[postgres_wrappers_fdw](https://hub.docker.com/r/chumaky/postgres_wrappers_fdw)|Native FDWs + WebAssembly|[Blog](https://chumaky.team/blog/postgres-wrappers-fdw/)|[Compose](tests/postgres_wrappers_compose.yml)|[Dockerfile](v18/postgres_wrappers.docker)
 
-Running the container from the image will make corresponding extensions listed in `pg_available_extensions` system view but you still have to install it onto specific database as _extension_ via `CREATE EXTENSION` command.
+Running the container from the image will make corresponding extension listed in `pg_available_extensions` system view but you still have to install it onto specific database via `CREATE EXTENSION` command.
 
 ### Individual FDWs Demo
-Tests for individual FDWs are available in [tests](tests/) folder.
-More detailed blog posts are available as well:
-- [Postgres with MySQL](https://chumaky.team/blog/postgres-mysql-fdw)
-- [Postgres with Oracle](https://chumaky.team/blog/postgres-oracle-fdw)
-- [Postgres with SQLite](https://chumaky.team/blog/postgres-sqlite-fdw)
-- [Postgres with MongoDB](https://chumaky.team/blog/postgres-mongodb-fdw)
-- [Postgres with MSSQL](https://chumaky.team/blog/postgres-mssql-fdw)
-- [Postgres with MariaDB](https://chumaky.team/blog/postgres-mariadb-fdw/)
-- [Postgres with DuckDB](https://chumaky.team/blog/postgres-duckdb-fdw/)
-- [Postgres with JDBC](https://chumaky.team/blog/postgres-jdbc-fdw/)
-- [Postgres with OGR and PostGIS](https://chumaky.team/blog/postgres-ogr-fdw/)
-- [Postgres with Supabase Wrappers](https://chumaky.team/blog/postgres-wrappers-fdw/)
+The **Compose** links open the demos in [tests](tests/). Each **Blog** post walks through the corresponding demo's setup, SQL queries and expected results.
+SQLite uses a [shell script](tests/postgres_sqlite_compose.sh).
+
+To try the MySQL demo, run these commands from the repository root.
+
+```bash
+docker compose -f tests/postgres_mysql_compose.yml up -d
+docker compose -f tests/postgres_mysql_compose.yml logs -f postgres
+```
+
+The logs show how Postgres reads and modifies the MySQL `users` table through `mysql_fdw`.
+Press `Ctrl+C` to stop following the logs, then stop the demo.
+
+```bash
+docker compose -f tests/postgres_mysql_compose.yml down
+```
+
+For shorter commands, use [run.sh](tests/run.sh) from the `tests` directory. It defaults to `up` and starts the demo in the background.
+
+```bash
+cd tests
+./run.sh mysql
+./run.sh mysql "logs -f postgres"
+```
+
+Press `Ctrl+C` to stop following the logs. The helper's `down` command **also removes the demo volumes**.
+
+```bash
+./run.sh mysql down
+```
 
 ### Available tags
 Tag naming pattern is `<postgres_version>_fdw<fdw_version>`. For example, `15.2_fdw2.9.0` tag for `postgres_mysql_fdw` image means postgres `15.2` version with `2.9.0` fdw version installed.
